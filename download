@@ -1,0 +1,11 @@
+# Raw data (download from Kaggle, see data/README.md)
+*.csv
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+~$*
+
+# Power BI local cache
+.pbi/
+*.pbix.tmp
