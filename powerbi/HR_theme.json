@@ -1,0 +1,12 @@
+{
+  "name": "HR Navy Orange",
+  "dataColors": ["#5B7FA6", "#E4572E", "#1F3A5F", "#9FB6CD", "#F2A488", "#14263F", "#C9D6E8", "#B8431F"],
+  "background": "#FFFFFF",
+  "foreground": "#1B2A41",
+  "tableAccent": "#1F3A5F",
+  "textClasses": {
+    "title": { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#14263F" },
+    "label": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#34495E" },
+    "callout": { "fontFace": "Segoe UI Semibold", "fontSize": 28, "color": "#14263F" }
+  }
+}
