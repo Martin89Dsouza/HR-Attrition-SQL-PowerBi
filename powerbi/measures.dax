@@ -1,0 +1,74 @@
+// =====================================================================
+// measures.dax  |  HR Attrition Analytics
+// Measures live in an empty table named _Measures.
+// Model: FactEmployees (from vw_employees) with DimDepartment and
+// DimJobRole as dimension tables (one-to-many, single direction).
+// =====================================================================
+
+Headcount = COUNTROWS(FactEmployees)
+
+Leavers = CALCULATE([Headcount], FactEmployees[AttritionFlag] = 1)
+
+Attrition Rate = DIVIDE([Leavers], [Headcount])
+
+Avg Monthly Income = AVERAGE(FactEmployees[MonthlyIncome])
+
+Avg Income Leavers =
+CALCULATE([Avg Monthly Income], FactEmployees[AttritionFlag] = 1)
+
+Avg Tenure (Years) = AVERAGE(FactEmployees[YearsAtCompany])
+
+// Gap to the company-wide rate. All three ALL() calls are needed:
+// filters on the dimension tables also flow to the fact table.
+Attrition vs Company =
+[Attrition Rate]
+    - CALCULATE(
+        [Attrition Rate],
+        ALL(FactEmployees),
+        ALL(DimDepartment),
+        ALL(DimJobRole)
+    )
+
+// Rank across all job roles. Uses the dimension column because the
+// table visual is built from DimJobRole[JobRole]; blank on the Total row.
+Job Role Rank =
+IF(
+    HASONEVALUE(DimJobRole[JobRole]),
+    RANKX(
+        ALL(DimJobRole[JobRole]),
+        [Attrition Rate],
+        ,
+        DESC,
+        DENSE
+    )
+)
+
+// Orange for categories above the company attrition rate, blue otherwise.
+// Used with: Format > Colors > fx > Field value.
+Bar Colour =
+IF([Attrition vs Company] >= 0, "#E4572E", "#5B7FA6")
+
+
+// ---------------------------------------------------------------------
+// Sort-order helper columns (calculated columns on FactEmployees).
+// These can also be built as Power Query conditional columns.
+// Used with: Column tools > Sort by column.
+// ---------------------------------------------------------------------
+
+AgeBandOrder =
+SWITCH(
+    FactEmployees[AgeBand],
+    "Under 25", 1, "25-34", 2, "35-44", 3, "45-54", 4, "55+", 5
+)
+
+IncomeBandOrder =
+SWITCH(
+    FactEmployees[IncomeBand],
+    "Low", 1, "Medium", 2, "High", 3, "Very High", 4
+)
+
+TenureBandOrder =
+SWITCH(
+    FactEmployees[TenureBand],
+    "0-1", 1, "2-4", 2, "5-9", 3, "10+", 4
+)
